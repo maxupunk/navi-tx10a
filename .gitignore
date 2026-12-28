@@ -1,0 +1,52 @@
+# Allowlist: tudo fica fora do Git por padrão; apenas código, patches, testes, scripts e docs são liberados.
+/*
+
+# Arquivos raiz permitidos
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/LICENSE
+!/CHANGELOG.md
+!/SECURITY.md
+!/CONTRIBUTING.md
+
+# Pastas permitidas
+!/.github/
+!/.github/**
+!/patches/
+!/patches/**
+!/native/
+!/native/**
+!/src/
+!/src/**
+!/tests/
+!/tests/**
+!/scripts/
+!/scripts/**
+
+# Bloqueios explícitos de segurança (nunca commitar, mesmo dentro de pastas permitidas)
+**/*.apk
+**/*.aab
+**/*.idsig
+**/*.jks
+**/*.keystore
+**/*.p12
+**/*.pfx
+**/*.b64
+**/*.pem
+**/*.key
+**/serial.local
+**/.env
+**/.env.*
+**/local.properties
+**/build/
+**/dist/
+**/tmp/
+**/out/
+**/medicoes/
+**/*.log
+**/*.so
+**/*.o
+**/*.class
+**/*.dex
+**/*.jar

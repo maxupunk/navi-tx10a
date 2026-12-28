@@ -1,0 +1,1 @@
+package android.app; public class ActivityManager { public static int importancia = 100; public static class RunningAppProcessInfo { public static final int IMPORTANCE_FOREGROUND = 100; public int importance; } public static void getMyMemoryState(RunningAppProcessInfo i) { i.importance = importancia; } }

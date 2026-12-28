@@ -1,0 +1,142 @@
+--- a/smali_classes2/u6/o0.smali
++++ b/smali_classes2/u6/o0.smali
+@@ -186,3 +186,3 @@
+     .line 4
+-    invoke-virtual {v0, p1, v1, v1, v1}, Landroid/widget/TextView;->setCompoundDrawablesWithIntrinsicBounds(IIII)V
++    invoke-static {v0, p1, v1, v1, v1}, Lnavi/ajuste/NaviAjuste;->icones(Landroid/widget/TextView;IIII)V
+ 
+@@ -204,3 +204,3 @@
+     .line 14
+-    invoke-virtual {p1, p3}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
++    invoke-static {p1, p3}, Lnavi/ajuste/NaviAjuste;->texto(Landroid/widget/TextView;Ljava/lang/CharSequence;)V
+ 
+@@ -2835,3 +2835,3 @@
+     .line 33
+-    invoke-virtual {v0, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
++    invoke-static {v0, p1}, Lnavi/ajuste/NaviAjuste;->texto(Landroid/widget/TextView;Ljava/lang/CharSequence;)V
+ 
+@@ -2851,3 +2851,3 @@
+     .line 41
+-    invoke-virtual {p1, v0, v1, v1, v1}, Landroid/widget/TextView;->setCompoundDrawablesWithIntrinsicBounds(IIII)V
++    invoke-static {p1, v0, v1, v1, v1}, Lnavi/ajuste/NaviAjuste;->icones(Landroid/widget/TextView;IIII)V
+ 
+@@ -3398,3 +3398,3 @@
+     .line 242
+-    invoke-virtual {v1, v0}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
++    invoke-static {v1, v0}, Lnavi/ajuste/NaviAjuste;->texto(Landroid/widget/TextView;Ljava/lang/CharSequence;)V
+ 
+@@ -3441,3 +3441,3 @@
+     .line 15
+-    invoke-virtual {v1, v2, v0, v0, v0}, Landroid/widget/TextView;->setCompoundDrawablesWithIntrinsicBounds(IIII)V
++    invoke-static {v1, v2, v0, v0, v0}, Lnavi/ajuste/NaviAjuste;->icones(Landroid/widget/TextView;IIII)V
+ 
+@@ -3458,3 +3458,3 @@
+     .line 23
+-    invoke-virtual {v1, v2, v0, v0, v0}, Landroid/widget/TextView;->setCompoundDrawablesWithIntrinsicBounds(IIII)V
++    invoke-static {v1, v2, v0, v0, v0}, Lnavi/ajuste/NaviAjuste;->icones(Landroid/widget/TextView;IIII)V
+ 
+@@ -3476,3 +3476,3 @@
+     .line 32
+-    invoke-virtual {v0, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
++    invoke-static {v0, p1}, Lnavi/ajuste/NaviAjuste;->texto(Landroid/widget/TextView;Ljava/lang/CharSequence;)V
+ 
+@@ -3525,3 +3525,3 @@
+     .line 17
+-    invoke-virtual {v0, v2, v1, v1, v1}, Landroid/widget/TextView;->setCompoundDrawablesWithIntrinsicBounds(IIII)V
++    invoke-static {v0, v2, v1, v1, v1}, Lnavi/ajuste/NaviAjuste;->icones(Landroid/widget/TextView;IIII)V
+ 
+@@ -3542,3 +3542,3 @@
+     .line 25
+-    invoke-virtual {v0, v2, v1, v1, v1}, Landroid/widget/TextView;->setCompoundDrawablesWithIntrinsicBounds(IIII)V
++    invoke-static {v0, v2, v1, v1, v1}, Lnavi/ajuste/NaviAjuste;->icones(Landroid/widget/TextView;IIII)V
+ 
+@@ -3560,3 +3560,3 @@
+     .line 34
+-    invoke-virtual {v0, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
++    invoke-static {v0, p1}, Lnavi/ajuste/NaviAjuste;->texto(Landroid/widget/TextView;Ljava/lang/CharSequence;)V
+ 
+@@ -3632,3 +3632,3 @@
+     .line 28
+-    invoke-virtual {v2, v3, v1, v1, v1}, Landroid/widget/TextView;->setCompoundDrawablesWithIntrinsicBounds(IIII)V
++    invoke-static {v2, v3, v1, v1, v1}, Lnavi/ajuste/NaviAjuste;->icones(Landroid/widget/TextView;IIII)V
+ 
+@@ -3649,3 +3649,3 @@
+     .line 36
+-    invoke-virtual {v2, v3, v1, v1, v1}, Landroid/widget/TextView;->setCompoundDrawablesWithIntrinsicBounds(IIII)V
++    invoke-static {v2, v3, v1, v1, v1}, Lnavi/ajuste/NaviAjuste;->icones(Landroid/widget/TextView;IIII)V
+ 
+@@ -3663,3 +3663,3 @@
+     .line 43
+-    invoke-virtual {v1, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
++    invoke-static {v1, p1}, Lnavi/ajuste/NaviAjuste;->texto(Landroid/widget/TextView;Ljava/lang/CharSequence;)V
+ 
+@@ -3731,3 +3731,3 @@
+     .line 26
+-    invoke-virtual {v2, v3, v1, v1, v1}, Landroid/widget/TextView;->setCompoundDrawablesWithIntrinsicBounds(IIII)V
++    invoke-static {v2, v3, v1, v1, v1}, Lnavi/ajuste/NaviAjuste;->icones(Landroid/widget/TextView;IIII)V
+ 
+@@ -3748,3 +3748,3 @@
+     .line 34
+-    invoke-virtual {v2, v3, v1, v1, v1}, Landroid/widget/TextView;->setCompoundDrawablesWithIntrinsicBounds(IIII)V
++    invoke-static {v2, v3, v1, v1, v1}, Lnavi/ajuste/NaviAjuste;->icones(Landroid/widget/TextView;IIII)V
+ 
+@@ -3762,3 +3762,3 @@
+     .line 41
+-    invoke-virtual {v1, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
++    invoke-static {v1, p1}, Lnavi/ajuste/NaviAjuste;->texto(Landroid/widget/TextView;Ljava/lang/CharSequence;)V
+ 
+@@ -4290,3 +4290,3 @@
+     .line 6
+-    invoke-virtual {v0, v1, v2, v2, v2}, Landroid/widget/TextView;->setCompoundDrawablesWithIntrinsicBounds(IIII)V
++    invoke-static {v0, v1, v2, v2, v2}, Lnavi/ajuste/NaviAjuste;->icones(Landroid/widget/TextView;IIII)V
+ 
+@@ -4303,3 +4303,3 @@
+     .line 13
+-    invoke-virtual {v0, v1, v2, v2, v2}, Landroid/widget/TextView;->setCompoundDrawablesWithIntrinsicBounds(IIII)V
++    invoke-static {v0, v1, v2, v2, v2}, Lnavi/ajuste/NaviAjuste;->icones(Landroid/widget/TextView;IIII)V
+ 
+@@ -4316,3 +4316,3 @@
+     .line 20
+-    invoke-virtual {v0, v1, v2, v2, v2}, Landroid/widget/TextView;->setCompoundDrawablesWithIntrinsicBounds(IIII)V
++    invoke-static {v0, v1, v2, v2, v2}, Lnavi/ajuste/NaviAjuste;->icones(Landroid/widget/TextView;IIII)V
+ 
+@@ -4329,3 +4329,3 @@
+     .line 27
+-    invoke-virtual {v0, v1, v2, v2, v2}, Landroid/widget/TextView;->setCompoundDrawablesWithIntrinsicBounds(IIII)V
++    invoke-static {v0, v1, v2, v2, v2}, Lnavi/ajuste/NaviAjuste;->icones(Landroid/widget/TextView;IIII)V
+ 
+@@ -4342,3 +4342,3 @@
+     .line 34
+-    invoke-virtual {v0, v1, v2, v2, v2}, Landroid/widget/TextView;->setCompoundDrawablesWithIntrinsicBounds(IIII)V
++    invoke-static {v0, v1, v2, v2, v2}, Lnavi/ajuste/NaviAjuste;->icones(Landroid/widget/TextView;IIII)V
+ 
+@@ -4364,3 +4364,3 @@
+     .line 46
+-    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(I)V
++    invoke-static {v0, v1}, Lnavi/ajuste/NaviAjuste;->texto(Landroid/widget/TextView;I)V
+ 
+@@ -4373,3 +4373,3 @@
+     .line 51
+-    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(I)V
++    invoke-static {v0, v1}, Lnavi/ajuste/NaviAjuste;->texto(Landroid/widget/TextView;I)V
+ 
+@@ -4382,3 +4382,3 @@
+     .line 56
+-    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(I)V
++    invoke-static {v0, v1}, Lnavi/ajuste/NaviAjuste;->texto(Landroid/widget/TextView;I)V
+ 
+@@ -4391,3 +4391,3 @@
+     .line 61
+-    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(I)V
++    invoke-static {v0, v1}, Lnavi/ajuste/NaviAjuste;->texto(Landroid/widget/TextView;I)V
+ 
+@@ -4412,3 +4412,3 @@
+     .line 72
+-    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(I)V
++    invoke-static {v0, v1}, Lnavi/ajuste/NaviAjuste;->texto(Landroid/widget/TextView;I)V
+ 
+@@ -4421,3 +4421,3 @@
+     .line 77
+-    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(I)V
++    invoke-static {v0, v1}, Lnavi/ajuste/NaviAjuste;->texto(Landroid/widget/TextView;I)V
+ 

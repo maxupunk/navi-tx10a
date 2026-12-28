@@ -1,0 +1,1 @@
+package x8; public class h { static final h H = new h(); public a9.p sessao; public int encerradas; public static h d() { return H; } public synchronized void c(a9.p l) { sessao = l; } public synchronized void g() { sessao = null; encerradas++; } }

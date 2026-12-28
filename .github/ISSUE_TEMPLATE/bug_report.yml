@@ -1,0 +1,67 @@
+name: Bug em bancada ou voo
+description: Relatar erro de vídeo, conexão USB/rádio, instalação ou auto-update no FIMI TX10A
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Aviso de privacidade e segurança:** não anexe APKs proprietários, chaves, `serial.local`, tokens, coordenadas GPS ou números de série do drone/controle.
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Onde o problema ocorreu?
+      options:
+        - Bancada / chão (sem voo)
+        - Voo (apenas descrever após pousar em segurança)
+        - Compilação local / CI
+        - Instalação / Auto-update
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Versão do navi-tx10a e APK base
+      placeholder: "ex.: v10 (1.0.0) sobre Navi V1.1.27"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: O que aconteceu?
+      description: Descreva o comportamento observado e o esperado.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. Abrir o app com o controle conectado...
+        2. Executar...
+        3. Observar...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Trechos relevantes de log (opcional, sanitizado)
+      description: Cole apenas linhas relevantes (ex. tag `NaviRadio`), removendo seriais, IPs ou GPS.
+      render: text
+
+  - type: checkboxes
+    id: safety-checklist
+    attributes:
+      label: Checklist de segurança e privacidade
+      options:
+        - label: Testei/reproduzi em bancada/chão quando possível, sem risco ao equipamento.
+          required: true
+        - label: Mantenho o Navi original instalado ao lado como plano B.
+          required: false
+        - label: Confirmo que não incluí APKs, chaves, senhas, coordenadas GPS nem seriais neste relato.
+          required: true

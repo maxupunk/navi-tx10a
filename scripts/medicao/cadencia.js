@@ -1,0 +1,3 @@
+const fs=require('fs');for(const f of process.argv.slice(2)){const m=new Map();for(const l of fs.readFileSync(f,'utf8').split(/\r?\n/)){const v=l.trim().split(/\s+/).map(Number);if(v.length===3&&v[1]>0&&v[1]<9e18)m.set(v[1],1)}
+const t=[...m.keys()].sort((a,b)=>a-b),d=[];for(let i=1;i<t.length;i++)d.push((t[i]-t[i-1])/1e6);const c=d.filter(x=>x<1000),h={};c.forEach(x=>{const k=Math.round(x/17.24);h[k]=(h[k]||0)+1});
+console.log(f.split('/').pop().padEnd(16),'n',c.length,'fps',(1000*c.length/c.reduce((a,b)=>a+b,0)).toFixed(1),'telas entre quadros',JSON.stringify(h),'>=52ms',(100*c.filter(x=>x>43).length/c.length).toFixed(1)+'%','max',Math.max(...c).toFixed(0))}
