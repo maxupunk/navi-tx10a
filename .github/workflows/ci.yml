@@ -14,21 +14,21 @@ concurrency:
 
 jobs:
   verificar:
-    name: Testes, sintaxe e higiene
+    name: Testes, perfis, sintaxe e higiene
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout do repositório
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Configurar JDK 17 (compilação com --release 8)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Configurar Node.js 20
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '20'
 
@@ -99,7 +99,13 @@ jobs:
             node --check "$f"
           done
 
-      - name: Executar testes da ligação do rádio (21 casos)
+      - name: Executar testes dos perfis multi-versão (V1.1.27 e V1.2.31)
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash tests/perfis/rodar.sh
+
+      - name: Executar testes da ligação do rádio (21 casos + smoke v1127/v1231)
         shell: bash
         run: |
           set -euo pipefail
@@ -110,3 +116,45 @@ jobs:
         run: |
           set -euo pipefail
           bash tests/atualizador/rodar.sh
+
+      - name: Validar compilação Java completa (CamadaVideo, PonteFoto, PonteRadio, Atualizador) para v1127 e v1231
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          ANDROID_JAR=""
+          for API in 35 34 36 33; do
+            if [ -f "$SDK/platforms/android-${API}/android.jar" ]; then
+              ANDROID_JAR="$SDK/platforms/android-${API}/android.jar"
+              break
+            fi
+          done
+          if [ -z "$ANDROID_JAR" ] && [ -d "$SDK/platforms" ]; then
+            ANDROID_JAR=$(find "$SDK/platforms" -name android.jar | sort -V | tail -n 1 || true)
+          fi
+          if [ -z "$ANDROID_JAR" ] || [ ! -f "$ANDROID_JAR" ]; then
+            echo "::error::android.jar não encontrado em $SDK/platforms"
+            exit 1
+          fi
+          echo "Compilando contra: $ANDROID_JAR"
+
+          TMP_DIR=$(mktemp -d)
+          trap 'rm -rf "$TMP_DIR"' EXIT
+
+          for PERFIL in v1127 v1231; do
+            OUT_DIR="$TMP_DIR/$PERFIL"
+            mkdir -p "$OUT_DIR"
+            mapfile -t FONTES < <(
+              find src/navi/ajuste -maxdepth 1 -name '*.java'
+              find src/navi/ajuste/atualizador -name '*.java'
+              find "src/navi/ajuste/perfis/$PERFIL" -name '*.java'
+              find tests/radio/contrato/comum -name '*.java'
+              find "tests/radio/contrato/$PERFIL" -name '*.java'
+            )
+            echo "javac --release 8 ($PERFIL): ${#FONTES[@]} arquivos"
+            javac --release 8 -Xlint:all,-options -Werror \
+              -cp "$ANDROID_JAR" \
+              -d "$OUT_DIR" \
+              "${FONTES[@]}"
+          done
+          echo "Compilação Java completa (v1127 e v1231): OK."

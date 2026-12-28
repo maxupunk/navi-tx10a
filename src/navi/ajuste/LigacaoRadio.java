@@ -7,7 +7,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
-import a9.p;
 import com.fimi.common.services.UsbHostService;
 
 /** Mantém a ligação USB com o rádio: ignora o cabo externo e religa sozinho quando ela cai. */
@@ -20,7 +19,7 @@ public final class LigacaoRadio {
 
     private static UsbHostService servico;
     private static UsbDeviceConnection aberta;
-    private static p atual, solta;
+    private static Object atual, solta;
     private static volatile boolean viva;
     private static volatile long ultimo;
     private static volatile int tentativas;
@@ -48,28 +47,28 @@ public final class LigacaoRadio {
 
     public static void abriu(UsbDeviceConnection c) { aberta = c; }
 
-    public static synchronized void nova(p l) {
+    public static synchronized void nova(Object l) {
         aberta = null; atual = l; vazias = 0; ultimo = SystemClock.uptimeMillis(); viva = true;
         Log.i(TAG, "ligação aberta");
     }
 
     /** Cada leitura do rádio. Leituras vazias seguidas significam que ele sumiu; sem isso o laço giraria para sempre. */
-    public static void chegou(p l, UsbRequest r) {
+    public static void chegou(Object l, UsbRequest r) {
         if (r != null) { if (l == atual) { vazias = 0; ultimo = SystemClock.uptimeMillis(); tentativas = 0; } return; }
         if (l != atual || ++vazias >= 20) throw new IllegalStateException("rádio sem resposta");
     }
 
     /** Encerra a sessão só se ela for desta ligação; antes, a velha apagava a nova. */
-    public static synchronized void soltar(p l) {
+    public static synchronized void soltar(Object l) {
         if (l != atual || l == solta) return;
-        solta = l; x8.h.d().g();
+        solta = l; PonteRadio.soltarSessao();
     }
 
     /** A leitura terminou, por qualquer motivo. */
-    public static void caiu(p l) {
+    public static void caiu(Object l) {
         boolean era;
         synchronized (LigacaoRadio.class) { era = l == atual; if (era) viva = false; }
-        l.r();
+        PonteRadio.fechar(l);
         if (!era) return;
         Log.w(TAG, "ligação caiu");
         agendar(espera());

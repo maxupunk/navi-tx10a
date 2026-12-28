@@ -39,13 +39,13 @@ J="${ANDROID_JAR:-$SDK/platforms/android-34/android.jar}"
 w() { cygpath -m "$1" 2>/dev/null || echo "$1"; }
 
 rm -rf "$T/p"
-mkdir -p "$T/p/c" "$T/p/apk/lib/arm64-v8a" "$T/p/contrato/f7"
+mkdir -p "$T/p/c" "$T/p/apk/lib/arm64-v8a"
 
 bash "$RAIZ/native/compilar-nativo.sh" "$T/p/apk/lib/arm64-v8a/libgirovideo.so"
-echo 'package f7; public interface g { void a(android.graphics.Bitmap b); }' > "$T/p/contrato/f7/g.java"
 
 javac -nowarn --release 8 -encoding UTF-8 -cp "$(w "$J")" -d "$(w "$T/p/c")" \
-  "$(w "$T/p/contrato/f7/g.java")" \
+  "$(w "$RAIZ/tests/radio/contrato/v1127/f7/g.java")" \
+  "$(w "$RAIZ/src/navi/ajuste/perfis/v1127/PonteFoto.java")" \
   "$(w "$RAIZ/src/navi/ajuste/GiroVideo.java")" \
   "$(w "$RAIZ/src/navi/ajuste/CamadaVideo.java")" \
   "$(w "$AQUI/src/prova/giro/Prova.java")"

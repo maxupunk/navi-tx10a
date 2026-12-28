@@ -29,10 +29,10 @@ public final class CamadaVideo extends SurfaceView implements SurfaceHolder.Call
     try{ if(!solta.await(ESPERA_MS,TimeUnit.MILLISECONDS))Log.w(TAG,"player demorou a soltar a camada"); }
     catch(InterruptedException e){ Thread.currentThread().interrupt(); } }
   /** Foto do vídeo. Pode ser chamado de qualquer thread; a resposta sai na principal. */
-  public void fotografar(final f7.g destino){ if(destino!=null)principal.post(new Runnable(){ public void run(){ tentar(destino,TENTATIVAS); }}); }
-  private void tentar(final f7.g destino,final int restam){
+  public void fotografar(final Object destino){ if(destino!=null)principal.post(new Runnable(){ public void run(){ tentar(destino,TENTATIVAS); }}); }
+  private void tentar(final Object destino,final int restam){
     if(restam==0||!getHolder().getSurface().isValid()){ Log.w(TAG,"foto do vídeo indisponível"); return; }
     final Bitmap b=Bitmap.createBitmap(FOTO_LARGURA,FOTO_ALTURA,Bitmap.Config.ARGB_8888);
     PixelCopy.request(this,b,new PixelCopy.OnPixelCopyFinishedListener(){ public void onPixelCopyFinished(int r){
-      if(r==PixelCopy.SUCCESS)destino.a(b); else{ b.recycle(); tentar(destino,restam-1); } }},principal); }
+      if(r==PixelCopy.SUCCESS)PonteFoto.entregar(destino,b); else{ b.recycle(); tentar(destino,restam-1); } }},principal); }
 }

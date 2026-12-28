@@ -20,6 +20,8 @@ public final class ConfigAtualizador {
             "navi.ajuste.atualizador.ACTION_RESULTADO_INSTALACAO";
     public static final String EXTRA_ARQUIVO_APK =
             "navi.ajuste.atualizador.EXTRA_ARQUIVO_APK";
+    public static final String CANAL_NOTIFICACAO_ID = "navi_atualizacao";
+    public static final int NOTIFICACAO_INSTALACAO_ID = 10401;
 
     public static final int TIMEOUT_CONEXAO_MS = 4000;
     public static final int TIMEOUT_LEITURA_JSON_MS = 6000;

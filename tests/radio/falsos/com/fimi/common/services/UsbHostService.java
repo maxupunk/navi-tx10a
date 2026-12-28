@@ -3,7 +3,7 @@ import a9.p; import android.hardware.usb.UsbDeviceConnection; import navi.ajuste
 /** Imita a abertura do Navi: abre, tenta os canais e só então cria a ligação. */
 public class UsbHostService extends android.app.Service {
     public static boolean presente = true, permissao = true; public static int falhas, aberturas, pedidos; public static p ultima; public static java.util.List<UsbDeviceConnection> todas = new java.util.ArrayList<>();
-    public android.os.IBinder onBind(android.content.Intent i) { return null; }
+    @Override public android.os.IBinder onBind(android.content.Intent i) { return null; }
     public static void a(UsbHostService s, boolean pedir) {
         if (!presente) return;
         if (!permissao) { if (pedir) pedidos++; return; }

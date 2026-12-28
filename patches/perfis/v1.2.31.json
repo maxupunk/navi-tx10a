@@ -1,0 +1,21 @@
+{
+  "id": "v1.2.31",
+  "javaDir": "v1231",
+  "bottomBarClass": "a7/o0",
+  "nightMethods": ["T0", "U0"],
+  "mapControllerClass": "a7/t0",
+  "absMapClass": "o7/e",
+  "boxMapClass": "n7/a",
+  "histogramClass": "a7/j",
+  "gestureListenerClass": "com/fimi/app/x8p/ui/activity/X8sMainActivity$a0",
+  "hostPresenterClass": "v4/a",
+  "hostMainBindingClass": "u4/a",
+  "settingEnumClass": "da/b$b",
+  "insuranceListenerClass": "com/fimi/app/x8p/ui/activity/X8sMainActivity$g",
+  "videoTextureListenerClass": "com/fimi/app/x8p/media/FimiH264Video$a",
+  "videoTextureGetter": "g",
+  "shotInterfaceClass": "l7/g",
+  "commManagerClass": "va/a",
+  "hostConnectClass": "h9/p",
+  "sessionManagerClass": "e9/h"
+}

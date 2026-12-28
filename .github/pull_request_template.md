@@ -12,11 +12,12 @@
 
 ## Testes executados
 
+- [ ] `bash tests/perfis/rodar.sh`
 - [ ] `bash tests/radio/rodar.sh`
 - [ ] `bash tests/atualizador/rodar.sh`
 - [ ] `bash -n` nos scripts `.sh` alterados
 - [ ] `node --check` nos scripts `.js` alterados
-- [ ] Testado em bancada/chão no TX10A (descreva abaixo, se aplicável)
+- [ ] Testado em bancada/chão no TX10A (e offline se usar base V1.2.31)
 
 <!-- Detalhes dos testes em bancada/voo (opcional): -->
 

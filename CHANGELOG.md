@@ -1,18 +1,39 @@
 # Changelog
 
-Histórico das melhorias independentes para o aplicativo do controle **FIMI TX10A** (com drone **X8 Pro 2024**), baseadas no APK original **V1.1.27** extraído do próprio equipamento.
+Histórico das melhorias independentes para o aplicativo do controle **FIMI TX10A** (com drone **X8 Pro 2024**), com suporte oficial aos APKs base **V1.1.27** e **V1.2.31** extraídos do próprio equipamento.
+
+## [v10.1] — Suporte oficial multi-versão (V1.1.27 e V1.2.31) e Apktool 2.12.0+
+
+### Adicionado
+- **Camada de perfis multi-versão (`patches/perfis/`):** `v1.1.27.json`, `v1.2.31.json` e detector automático `carregar.js` (`--profile auto|v1.1.27|v1.2.31` em `scripts/montar.sh` e input `base_profile` em `.github/workflows/release.yml`).
+- **Pontes Java sem reflexão por perfil (`src/navi/ajuste/perfis/{v1127,v1231}/`):** `PonteFoto.java` (`f7.g` vs `l7.g`) e `PonteRadio.java` (`a9.p`/`x8.h` vs `h9.p`/`e9.h`), desacoplando `CamadaVideo.java` e `LigacaoRadio.java` de nomes ofuscados.
+- `patches/v7-base/barra-inferior.js`: substituição por perfil e idempotente das 28 chamadas de telemetria (`15` ícones + `13` textos), eliminando a fragilidade de números de linha do `.patch` anterior.
+- Suíte de testes `tests/perfis/rodar.sh` (12 casos cobrindo auto-detecção, schema, CLI, `barra-inferior.js`, `mapa.js` e `correcao.js` para Apktool 2.11.1 e 2.12.0+).
+- Compilação Java completa no CI (`ci.yml`) validando `v1127` e `v1231` contra `android.jar` com `javac --release 8 -Xlint:all,-options -Werror`.
+- Suporte a **Apktool 2.12.0+** em `patches/v7-base/correcao.js` e `scripts/montar.sh` (insere `renameManifestPackage` sob `packageInfo:` quando omitido).
+- Alinhamento ELF de 16 KB (`-Wl,-z,max-page-size=16384`) em `native/compilar-nativo.sh`.
+
+### Alterado / Fortalecido
+- `patches/v7-base/{enxugar,mapa}.js`, `patches/v8-video/{camada,ajuste-telacheia}.js` e `patches/v9-radio/radio.js` migrados para perfis dinâmicos e assinaturas `static (bridge )?synthetic` do AGP 8.9.3/R8.
+- `ResultadoInstalacaoReceiver.java` fortalecido para `targetSdkVersion 35` (Android 14/15 BAL) com notificação clicável de fallback quando o app perde foco durante o download, mantendo compatibilidade total com API 26–32 (TX10A).
+- `tests/radio/contrato/` reorganizado em `comum/`, `v1127/` e `v1231/`; `tests/radio/rodar.sh` executa os 21 casos + smoke de compilação para ambos os perfis.
+- Workflows do GitHub Actions atualizados para actions baseadas em Node 24 (`checkout@v5`, `setup-java@v5`, `setup-node@v5`) e `apktool_2.12.0.jar` pinado por SHA-256 em `release.yml`.
+
+### Notas importantes sobre a base V1.2.31
+- Todos os bugs de vídeo, mapa oculto e os 4 bugs de ligação USB/rádio continuam presentes na V1.2.31 original da FIMI e são corrigidos pelos patches.
+- A FIMI migrou o banco local de GreenDAO para **ObjectBox 4.3.1** (dados locais da V1.1.27 não migram automaticamente) e adicionou o fluxo **CAAC UOM** (alarme `4010`); teste em bancada **totalmente offline** antes de voar.
 
 ## [v10] — Unificação, Auto-update seguro e CI/CD
 
 ### Adicionado
 - Estrutura pública unificada e limpa (`patches/`, `src/`, `native/`, `tests/`, `scripts/`).
-- Pipeline único e reproduzível de montagem (`scripts/montar.sh`) que parte diretamente do APK base V1.1.27.
+- Pipeline único e reproduzível de montagem (`scripts/montar.sh`) partindo diretamente do APK base.
 - Módulo de **auto-update seguro** em Java 8 puro (sem bibliotecas externas):
   - Busca `atualizacao.json` via HTTPS com timeouts curtos e fallback silencioso offline.
   - Validação estrita de URL HTTPS e hash **SHA-256** em hexadecimal (64 caracteres) antes da instalação.
   - Instalação via `PackageInstaller` Session API (Android 8+, sem `FileProvider`).
   - Diálogos claros em PT-BR com aviso de segurança (*"Não atualize com o drone ligado ou em voo"*), progresso com cancelamento e opções *Atualizar agora*, *Mais tarde* e *Ignorar versão*.
-- Testes automatizados do módulo de auto-update em JVM pura (`tests/atualizador/rodar.sh`).
+- Testes automatizados do módulo de auto-update em JVM pura (`tests/atualizador/rodar.sh`, 21 casos).
 - Workflows do GitHub Actions (`ci.yml` e `release.yml`) com checagem de sintaxe, testes, auditoria básica de arquivos proibidos e build opcional assinado via secrets.
 - Nova chave dedicada de assinatura (trocar da chave de testes anterior exige desinstalar o app antigo uma única vez antes da primeira instalação da v10).
 - Documentação pública completa (`README.md`, `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`) e templates de issue/PR.

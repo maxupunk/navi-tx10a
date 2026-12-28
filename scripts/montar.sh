@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Pipeline único e reproduzível de build do Navi TX10A a partir do APK original V1.1.27.
+# Pipeline único e reproduzível de build do Navi TX10A (bases V1.1.27 e V1.2.31).
 #
 # Uso:
 #   scripts/montar.sh --base <original.apk> --out <saida.apk> \
 #     --keystore <chave.jks> --alias <alias> \
+#     [--profile <auto|v1.1.27|v1.2.31>] \
 #     [--version-name <nome>] [--version-code <num>] \
 #     [--package <pkg>] [--label <nome>] \
 #     [--repo <owner/repo>] [--tag <tag>] [--update-url <url>] \
@@ -27,6 +28,7 @@ KEYSTORE="${KEYSTORE_PATH:-}"
 ALIAS="${KEYSTORE_ALIAS:-}"
 VERSION_NAME=""
 VERSION_CODE=""
+PROFILE="${NAVI_BASE_PROFILE:-auto}"
 PACKAGE="com.fimi.navi.giro"
 LABEL="Navi TX10A"
 REPO="maxupunk/navi-tx10a"
@@ -51,6 +53,7 @@ while [ $# -gt 0 ]; do
     --alias) ALIAS="$2"; shift 2 ;;
     --version-name) VERSION_NAME="$2"; shift 2 ;;
     --version-code) VERSION_CODE="$2"; shift 2 ;;
+    --profile) PROFILE="$2"; shift 2 ;;
     --package) PACKAGE="$2"; shift 2 ;;
     --label) LABEL="$2"; shift 2 ;;
     --repo) REPO="$2"; shift 2 ;;
@@ -65,7 +68,7 @@ while [ $# -gt 0 ]; do
     --skip-v9) SKIP_V9=1; shift ;;
     --skip-updater) SKIP_UPDATER=1; shift ;;
     -h|--help)
-      sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *) echo "Opção desconhecida: $1" >&2; exit 1 ;;
@@ -79,6 +82,11 @@ done
 
 [ -f "$BASE" ] || { echo "Erro: APK base não encontrado: $BASE" >&2; exit 1; }
 [ -f "$KEYSTORE" ] || { echo "Erro: keystore não encontrada: $KEYSTORE" >&2; exit 1; }
+
+case "$PROFILE" in
+  auto|v1.1.27|v1.2.31) ;;
+  *) echo "Erro: --profile inválido: '$PROFILE' (use auto, v1.1.27 ou v1.2.31)." >&2; exit 1 ;;
+esac
 
 PASS_VAR=""
 if [ -n "${KEYSTORE_PASS:-}" ]; then
@@ -103,7 +111,9 @@ else
 fi
 [ -d "$BT" ] || { echo "Erro: Android build-tools não encontrado em $SDK/build-tools" >&2; exit 1; }
 
-if [ -f "$SDK/platforms/android-34/android.jar" ]; then
+if [ -f "$SDK/platforms/android-35/android.jar" ]; then
+  ANDROID_JAR="$SDK/platforms/android-35/android.jar"
+elif [ -f "$SDK/platforms/android-34/android.jar" ]; then
   ANDROID_JAR="$SDK/platforms/android-34/android.jar"
 else
   ANDROID_JAR=$(find "$SDK/platforms" -name android.jar | sort -V | tail -n 1 || true)
@@ -138,9 +148,28 @@ if [ ! -d "$SRC_DIR" ]; then
   run_apktool d -j 8 -o "$(w "$SRC_DIR")" "$(w "$BASE")"
 fi
 
-# Ajusta apktool.yml (versionCode / versionName / renameManifestPackage) e lê defaults se não passados
-echo "=== [2/5] Aplicando patches (v7-base -> v8-video -> v9-radio -> v10-atualizador) ==="
-YML_PATH="$SRC_DIR/apktool.yml" \
+# Detecta/valida o perfil de versão base (v1.1.27 ou v1.2.31)
+PROFILE_ID=$(node "$(w "$RAIZ/patches/perfis/carregar.js")" "$(w "$SRC_DIR")" "$PROFILE" | tr -d '\r')
+JAVA_DIR=$(node "$(w "$RAIZ/patches/perfis/carregar.js")" "$(w "$SRC_DIR")" "$PROFILE_ID" --java-dir | tr -d '\r')
+export NAVI_BASE_PROFILE="$PROFILE_ID"
+
+# Lê versão original do APK base ANTES de sobrescrever versionName/versionCode no apktool.yml
+YML_FILE="$SRC_DIR/apktool.yml"
+BASE_VER_NAME=$(sed -nE 's/^[[:space:]]*versionName:[[:space:]]*([^[:space:]]+).*/\1/p' "$YML_FILE" | head -n 1 || true)
+BASE_VER_CODE=$(sed -nE 's/^[[:space:]]*versionCode:[[:space:]]*([0-9]+).*/\1/p' "$YML_FILE" | head -n 1 || true)
+if [ "$SKIP_V7" -eq 0 ] && [[ "$BASE_VER_NAME" != V1.1.27* ]] && [[ "$BASE_VER_NAME" != V1.2.31* ]]; then
+  echo "AVISO: versionName do APK base é '$BASE_VER_NAME' (code=$BASE_VER_CODE); perfis oficiais são V1.1.27 e V1.2.31 (usando perfil $PROFILE_ID)." >&2
+fi
+if [ -z "$VERSION_NAME" ]; then
+  VERSION_NAME="$BASE_VER_NAME"
+fi
+if [ -z "$VERSION_CODE" ]; then
+  VERSION_CODE="$BASE_VER_CODE"
+fi
+
+# Ajusta apktool.yml (versionCode / versionName / renameManifestPackage)
+echo "=== [2/5] Aplicando patches ($PROFILE_ID: v7-base -> v8-video -> v9-radio -> v10-atualizador) ==="
+YML_PATH="$YML_FILE" \
 IN_VER_NAME="$VERSION_NAME" \
 IN_VER_CODE="$VERSION_CODE" \
 IN_PKG="$PACKAGE" \
@@ -157,24 +186,15 @@ node -e '
   }
   if (/renameManifestPackage:\s*\S+/.test(s)) {
     s = s.replace(/renameManifestPackage:\s*\S+/, `renameManifestPackage: ${process.env.IN_PKG}`);
+  } else if (/^packageInfo:\n/m.test(s)) {
+    s = s.replace(/^packageInfo:\n/m, `packageInfo:\n  renameManifestPackage: ${process.env.IN_PKG}\n`);
+  } else {
+    throw new Error("apktool.yml: seção packageInfo não encontrada");
   }
   fs.writeFileSync(p, s, "utf8");
 '
 
-# Recupera e valida versionName/versionCode efetivos do apktool.yml
-YML_FILE="$SRC_DIR/apktool.yml"
-BASE_VER_NAME=$(sed -nE 's/^[[:space:]]*versionName:[[:space:]]*([^[:space:]]+).*/\1/p' "$YML_FILE" | head -n 1 || true)
-BASE_VER_CODE=$(sed -nE 's/^[[:space:]]*versionCode:[[:space:]]*([0-9]+).*/\1/p' "$YML_FILE" | head -n 1 || true)
-if [ "$SKIP_V7" -eq 0 ] && [[ "$BASE_VER_NAME" != V1.1.27* ]]; then
-  echo "AVISO: o APK base detectado é '$BASE_VER_NAME' (code=$BASE_VER_CODE); os patches v7/v8/v9 foram validados na base V1.1.27.20504 (code=27)." >&2
-fi
-if [ -z "$VERSION_NAME" ]; then
-  VERSION_NAME="$BASE_VER_NAME"
-fi
-if [ -z "$VERSION_CODE" ]; then
-  VERSION_CODE="$BASE_VER_CODE"
-fi
-echo "Versão alvo: $VERSION_NAME (code=$VERSION_CODE) | pacote=$PACKAGE | label=\"$LABEL\""
+echo "Perfil base: $PROFILE_ID (java=$JAVA_DIR) | Base original: $BASE_VER_NAME (code=$BASE_VER_CODE) | Alvo: $VERSION_NAME (code=$VERSION_CODE) | pacote=$PACKAGE | label=\"$LABEL\""
 
 # Aplica patches unificados (.patch) apenas uma vez em $SRC_DIR
 aplicar_patch_unificado() {
@@ -193,7 +213,7 @@ aplicar_patch_unificado() {
 
 if [ "$SKIP_V7" -eq 0 ] && [ ! -f "$SRC_DIR/.patches-v7" ]; then
   aplicar_patch_unificado "$RAIZ/patches/v7-base/StrokeTextView.patch"
-  aplicar_patch_unificado "$RAIZ/patches/v7-base/barra-inferior.patch"
+  node "$(w "$RAIZ/patches/v7-base/barra-inferior.js")" "$(w "$SRC_DIR")"
   NAVI_PACKAGE="$PACKAGE" NAVI_LABEL="$LABEL" node "$(w "$RAIZ/patches/v7-base/correcao.js")" "$(w "$SRC_DIR")"
   node "$(w "$RAIZ/patches/v7-base/enxugar.js")" "$(w "$SRC_DIR")"
   node "$(w "$RAIZ/patches/v7-base/mapa.js")" "$(w "$SRC_DIR")"
@@ -239,26 +259,35 @@ else
   echo "libgirovideo.so: mantida do APK base (--skip-v8)"
 fi
 
-echo "=== [4/5] Compilando classes Java -> DEX ==="
+echo "=== [4/5] Compilando classes Java -> DEX (perfil $JAVA_DIR) ==="
 JAVA_STAGE="$WORK/java-src"
 CLASSES_DIR="$WORK/classes"
 DEX_DIR="$WORK/dex"
-CONTRATO_DIR="$WORK/contrato"
-rm -rf "$JAVA_STAGE" "$CLASSES_DIR" "$DEX_DIR" "$CONTRATO_DIR"
-mkdir -p "$JAVA_STAGE" "$CLASSES_DIR" "$DEX_DIR" "$CONTRATO_DIR/f7"
+rm -rf "$JAVA_STAGE" "$CLASSES_DIR" "$DEX_DIR"
+mkdir -p "$JAVA_STAGE/navi/ajuste" "$CLASSES_DIR" "$DEX_DIR"
 
-cp -R "$RAIZ/src/navi" "$JAVA_STAGE/"
+# Copia somente as classes comuns + o perfil ativo ($JAVA_DIR) + atualizador (se habilitado).
+cp "$RAIZ"/src/navi/ajuste/*.java "$JAVA_STAGE/navi/ajuste/"
+PERFIL_JAVA_DIR="$RAIZ/src/navi/ajuste/perfis/$JAVA_DIR"
+[ -d "$PERFIL_JAVA_DIR" ] || { echo "Erro: pasta de perfil Java não encontrada: $PERFIL_JAVA_DIR" >&2; exit 1; }
+cp "$PERFIL_JAVA_DIR"/*.java "$JAVA_STAGE/navi/ajuste/"
+
+if [ "$SKIP_UPDATER" -eq 0 ] && [ -d "$RAIZ/src/navi/ajuste/atualizador" ]; then
+  cp -R "$RAIZ/src/navi/ajuste/atualizador" "$JAVA_STAGE/navi/ajuste/"
+fi
+
 if [ "$SKIP_V7" -eq 1 ]; then
   rm -f "$JAVA_STAGE/navi/ajuste/NaviAjuste.java" "$JAVA_STAGE/navi/ajuste/Ritmo.java"
 fi
 if [ "$SKIP_V8" -eq 1 ]; then
-  rm -f "$JAVA_STAGE/navi/ajuste/CamadaVideo.java" "$JAVA_STAGE/navi/ajuste/GiroVideo.java" "$JAVA_STAGE/navi/ajuste/MapaNaInterface.java"
+  rm -f "$JAVA_STAGE/navi/ajuste/CamadaVideo.java" \
+        "$JAVA_STAGE/navi/ajuste/GiroVideo.java" \
+        "$JAVA_STAGE/navi/ajuste/MapaNaInterface.java" \
+        "$JAVA_STAGE/navi/ajuste/PonteFoto.java"
 fi
 if [ "$SKIP_V9" -eq 1 ]; then
-  rm -f "$JAVA_STAGE/navi/ajuste/LigacaoRadio.java"
-fi
-if [ "$SKIP_UPDATER" -eq 1 ]; then
-  rm -rf "$JAVA_STAGE/navi/ajuste/atualizador"
+  rm -f "$JAVA_STAGE/navi/ajuste/LigacaoRadio.java" \
+        "$JAVA_STAGE/navi/ajuste/PonteRadio.java"
 fi
 
 # Permite customizar FASE_MS em cópia temporária sem sujar o repositório.
@@ -266,16 +295,19 @@ if [ "$FASE_MS" != "4" ] && [ -f "$JAVA_STAGE/navi/ajuste/Ritmo.java" ]; then
   FASE="$FASE_MS" node "$(w "$RAIZ/patches/v8-video/ajuste-fase.js")" "$(w "$JAVA_STAGE/navi/ajuste/Ritmo.java")"
 fi
 
-# Contratos usados apenas para compilação (NÃO entram no DEX final).
-echo 'package f7; public interface g { void a(android.graphics.Bitmap b); }' > "$CONTRATO_DIR/f7/g.java"
+CONTRATO_COMUM="$RAIZ/tests/radio/contrato/comum"
+CONTRATO_PERFIL="$RAIZ/tests/radio/contrato/$JAVA_DIR"
+[ -d "$CONTRATO_COMUM" ] || { echo "Erro: contratos comuns não encontrados: $CONTRATO_COMUM" >&2; exit 1; }
+[ -d "$CONTRATO_PERFIL" ] || { echo "Erro: contratos do perfil não encontrados: $CONTRATO_PERFIL" >&2; exit 1; }
 
 JAVA_NAVI=()
 while IFS= read -r c; do JAVA_NAVI+=("$(w "$c")"); done < <(find "$JAVA_STAGE" -name '*.java' | sort)
 
 if [ "${#JAVA_NAVI[@]}" -gt 0 ]; then
+  # Contratos usados apenas para compilação (NÃO entram no DEX final).
   FONTES=()
-  while IFS= read -r c; do FONTES+=("$(w "$c")"); done < <(find "$CONTRATO_DIR" -name '*.java' | sort)
-  while IFS= read -r c; do FONTES+=("$(w "$c")"); done < <(find "$RAIZ/tests/radio/contrato" -name '*.java' | sort)
+  while IFS= read -r c; do FONTES+=("$(w "$c")"); done < <(find "$CONTRATO_COMUM" -name '*.java' | sort)
+  while IFS= read -r c; do FONTES+=("$(w "$c")"); done < <(find "$CONTRATO_PERFIL" -name '*.java' | sort)
   FONTES+=("${JAVA_NAVI[@]}")
 
   javac -nowarn --release 8 -encoding UTF-8 -cp "$(w "$ANDROID_JAR")" -d "$(w "$CLASSES_DIR")" "${FONTES[@]}"

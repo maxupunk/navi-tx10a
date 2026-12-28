@@ -1,9 +1,17 @@
 package navi.ajuste.atualizador;
 
+import android.app.ActivityManager;
+import android.app.ActivityOptions;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInstaller;
+import android.os.Build;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -12,7 +20,8 @@ import java.io.File;
 
 /**
  * Recebe o resultado da sessao do PackageInstaller e abre a tela nativa de
- * confirmacao do Android ou exibe feedback claro em PT-BR ao usuario.
+ * confirmacao do Android (com fallback por notificacao contra bloqueio de BAL
+ * no Android 14/15) ou exibe feedback claro em PT-BR ao usuario.
  */
 public final class ResultadoInstalacaoReceiver extends BroadcastReceiver {
     @Override
@@ -28,6 +37,8 @@ public final class ResultadoInstalacaoReceiver extends BroadcastReceiver {
             abrirConfirmacaoSistema(context, intent);
             return;
         }
+
+        cancelarNotificacao(context);
 
         // Em qualquer desfecho final (sucesso ou falha), remove o APK temporario.
         if (caminhoApk != null && !caminhoApk.isEmpty()) {
@@ -52,18 +63,146 @@ public final class ResultadoInstalacaoReceiver extends BroadcastReceiver {
             mostrarToast(context, "Não foi possível abrir a tela de confirmação da instalação.");
             return;
         }
-        try {
-            confirmacao.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            context.startActivity(confirmacao);
-        } catch (RuntimeException e) {
-            Log.e(ConfigAtualizador.TAG_LOG, "Erro ao abrir confirmacao do PackageInstaller", e);
+        confirmacao.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+
+        boolean emPrimeiroPlano = appEmPrimeiroPlano();
+        // Em API 26-28 ou com o app em primeiro plano, tenta abrir direto o instalador.
+        if (emPrimeiroPlano || Build.VERSION.SDK_INT < 29) {
+            if (iniciarAtividadeConfirmacao(context, confirmacao)) {
+                return;
+            }
+            if (publicarNotificacaoConfirmacao(context, confirmacao)) {
+                mostrarToast(context, "Toque na notificação para confirmar a instalação.");
+                return;
+            }
             mostrarToast(context, "Erro ao abrir o instalador do Android.");
+            return;
+        }
+
+        // Em API 29+ (especialmente Android 14/15 com targetSdk 35), BAL pode bloquear
+        // silenciosamente startActivity em segundo plano: publica notificacao clicavel.
+        if (publicarNotificacaoConfirmacao(context, confirmacao)) {
+            return;
+        }
+        if (!iniciarAtividadeConfirmacao(context, confirmacao)) {
+            mostrarToast(context, "Volte ao Navi TX10A para concluir a instalação da atualização.");
+        }
+    }
+
+    private static boolean iniciarAtividadeConfirmacao(Context context, Intent confirmacao) {
+        Bundle opcoes = criarOpcoesBal(false);
+        if (opcoes != null) {
+            try {
+                context.startActivity(confirmacao, opcoes);
+                return true;
+            } catch (RuntimeException e) {
+                Log.w(ConfigAtualizador.TAG_LOG, "Fallback startActivity sem opcoes BAL", e);
+            }
+        }
+        try {
+            context.startActivity(confirmacao);
+            return true;
+        } catch (RuntimeException e) {
+            Log.w(ConfigAtualizador.TAG_LOG, "Nao foi possivel abrir confirmacao direto", e);
+            return false;
+        }
+    }
+
+    private static boolean publicarNotificacaoConfirmacao(Context context, Intent confirmacao) {
+        Context appCtx = context.getApplicationContext();
+        try {
+            NotificationManager nm = (NotificationManager) appCtx.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null || !nm.areNotificationsEnabled()) {
+                return false;
+            }
+            garantirCanalNotificacao(nm);
+
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+            Bundle opcoes = criarOpcoesBal(true);
+            PendingIntent acao = opcoes != null
+                    ? PendingIntent.getActivity(appCtx, ConfigAtualizador.NOTIFICACAO_INSTALACAO_ID, confirmacao, flags, opcoes)
+                    : PendingIntent.getActivity(appCtx, ConfigAtualizador.NOTIFICACAO_INSTALACAO_ID, confirmacao, flags);
+
+            Notification notificacao = construirNotificacao(appCtx, acao);
+            nm.notify(ConfigAtualizador.NOTIFICACAO_INSTALACAO_ID, notificacao);
+            return true;
+        } catch (SecurityException e) {
+            Log.w(ConfigAtualizador.TAG_LOG, "Sem permissao POST_NOTIFICATIONS para fallback de instalacao", e);
+            return false;
+        } catch (RuntimeException e) {
+            Log.w(ConfigAtualizador.TAG_LOG, "Falha ao publicar notificacao de confirmacao", e);
+            return false;
+        }
+    }
+
+    private static void garantirCanalNotificacao(NotificationManager nm) {
+        if (Build.VERSION.SDK_INT < 26) return;
+        NotificationChannel canal = new NotificationChannel(
+                ConfigAtualizador.CANAL_NOTIFICACAO_ID,
+                "Atualizações do Navi",
+                NotificationManager.IMPORTANCE_HIGH);
+        canal.setDescription("Confirmação para concluir a instalação de novas versões do Navi TX10A.");
+        nm.createNotificationChannel(canal);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static Notification construirNotificacao(Context appCtx, PendingIntent acao) {
+        Notification.Builder builder = Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(appCtx, ConfigAtualizador.CANAL_NOTIFICACAO_ID)
+                : new Notification.Builder(appCtx);
+        return builder
+                .setSmallIcon(android.R.drawable.stat_sys_download_done)
+                .setContentTitle("Atualização do Navi TX10A pronta")
+                .setContentText("Toque para confirmar a instalação.")
+                .setAutoCancel(true)
+                .setCategory(Notification.CATEGORY_STATUS)
+                .setContentIntent(acao)
+                .build();
+    }
+
+    @SuppressWarnings("deprecation")
+    private static Bundle criarOpcoesBal(boolean paraCriadorPendingIntent) {
+        if (Build.VERSION.SDK_INT < 34) return null;
+        try {
+            ActivityOptions opts = ActivityOptions.makeBasic();
+            if (paraCriadorPendingIntent) {
+                opts.setPendingIntentCreatorBackgroundActivityStartMode(
+                        ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED);
+            } else {
+                opts.setPendingIntentBackgroundActivityStartMode(
+                        ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED);
+            }
+            return opts.toBundle();
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private static boolean appEmPrimeiroPlano() {
+        try {
+            ActivityManager.RunningAppProcessInfo info = new ActivityManager.RunningAppProcessInfo();
+            ActivityManager.getMyMemoryState(info);
+            return info.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND;
+        } catch (RuntimeException e) {
+            return true;
+        }
+    }
+
+    private static void cancelarNotificacao(Context context) {
+        try {
+            NotificationManager nm = (NotificationManager) context.getApplicationContext()
+                    .getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) {
+                nm.cancel(ConfigAtualizador.NOTIFICACAO_INSTALACAO_ID);
+            }
+        } catch (RuntimeException ignored) {
+            // Melhor esforco ao limpar notificacao pendente.
         }
     }
 
     @SuppressWarnings("deprecation")
     private static Intent lerIntentConfirmacao(Intent origem) {
-        if (android.os.Build.VERSION.SDK_INT >= 33) {
+        if (Build.VERSION.SDK_INT >= 33) {
             return origem.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class);
         }
         return origem.getParcelableExtra(Intent.EXTRA_INTENT);

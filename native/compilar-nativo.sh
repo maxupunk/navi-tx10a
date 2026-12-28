@@ -43,6 +43,7 @@ mkdir -p "$(dirname "$SAIDA")"
 "$CLANG" \
   --target=aarch64-linux-android26 \
   -shared -fPIC -O2 -Wall -Werror -s -Wno-unused-parameter \
+  -Wl,-z,max-page-size=16384 \
   "$(w "$AQUI/giro.c")" \
   -o "$(w "$SAIDA")" \
   -lnativewindow -landroid

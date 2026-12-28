@@ -2,24 +2,25 @@
 
 ## Segurança operacional (voo e bancada)
 
-Este projeto modifica a interface de vídeo, o gerenciamento da ligação USB/rádio e adiciona verificação de atualizações ao aplicativo utilizado no controle **FIMI TX10A**.
+Este projeto modifica a interface de vídeo, o gerenciamento da ligação USB/rádio e adiciona verificação de atualizações ao aplicativo utilizado no controle **FIMI TX10A** (com suporte às bases **V1.1.27** e **V1.2.31**).
 
 - **Use por sua conta e risco.** Sempre faça testes completos em bancada/chão (com as hélices removidas ou em ambiente seguro) antes de qualquer voo.
+- **Se usar a base V1.2.31:** faça testes em bancada **totalmente offline (Wi-Fi desligado)** antes do primeiro voo para confirmar que o fluxo chinês **CAAC UOM** (alarme `4010`) adicionado pela FIMI não exibe avisos nem interfere na operação sem internet.
 - **Nunca atualize com o drone ligado ou em voo.** Interrupções no aplicativo durante a operação aérea podem causar perda de imagem ou de telemetria.
 - **Mantenha o Navi original instalado** ao lado do aplicativo modificado como plano B imediato.
 - Nenhuma correção deste projeto altera comandos de voo, protocolos de rádio ou proteções de segurança do drone — ainda assim, bugs imprevistos sempre são possíveis em software não oficial.
 
 ## Integridade de atualizações e assinatura
 
-- O verificador de atualizações aceita **apenas URLs HTTPS**.
+- O verificador de atualizações aceita **apenas URLs HTTPS** e bloqueia downgrades para HTTP em redirects.
 - O manifesto `atualizacao.json` exige hash **SHA-256** em hexadecimal (64 caracteres).
-- Todo APK baixado tem seu SHA-256 verificado em streaming antes de ser enviado ao `PackageInstaller` do Android; arquivos corrompidos, truncados ou com divergência de hash são descartados imediatamente.
+- Todo APK baixado tem tamanho e SHA-256 verificados em streaming (comparação em tempo constante) antes de ser enviado ao `PackageInstaller` do Android; arquivos corrompidos, truncados ou com divergência de hash são descartados imediatamente.
 - As compilações oficiais do projeto são assinadas com uma única chave dedicada (RSA 4096 bits, PKCS12, validade até `2054-05-15`). O Android impede a instalação por cima caso a assinatura não coincida.
   - **Fingerprint SHA-256 público do certificado oficial:** `87:2F:89:4C:E6:FD:E9:DB:DB:E7:72:C9:9A:1C:26:36:40:03:38:4D:B2:20:F7:D6:23:51:7D:29:87:BC:C9:97`
   - **Migração de chave anterior:** se você já tinha `com.fimi.navi.giro` instalado com uma chave de testes anterior, será necessário desinstalá-lo **uma única vez** antes de instalar a primeira versão assinada com a chave oficial.
   - Você pode conferir a assinatura de qualquer APK baixado com: `apksigner verify --print-certs navi-tx10a-<tag>.apk`.
-- Ao publicar uma release no GitHub Actions, secrets de assinatura e a URL do APK base nunca são impressos em logs, e os arquivos temporários (`/tmp/keystore.jks` e `/tmp/base.apk`) são removidos sempre (`if: always()`).
-- O `BroadcastReceiver` responsável pelo retorno do `PackageInstaller` é declarado com `android:exported="false"`.
+- Ao publicar uma release no GitHub Actions, o `apktool` tem seu SHA-256 verificado antes do uso, secrets de assinatura e a URL do APK base nunca são impressos em logs, e os arquivos temporários (`/tmp/keystore.jks` e `/tmp/base.apk`) são removidos sempre (`if: always()`).
+- O `BroadcastReceiver` responsável pelo retorno do `PackageInstaller` (`ResultadoInstalacaoReceiver`) é declarado com `android:exported="false"`, usa `Intent` explícito no `PendingIntent` e conta com notificação clicável de fallback contra bloqueios de Background Activity Launch (BAL) em Android 14/15 (`targetSdkVersion 35`).
 
 ## Como reportar vulnerabilidades
 
