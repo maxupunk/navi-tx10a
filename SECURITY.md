@@ -2,10 +2,10 @@
 
 ## Segurança operacional (voo e bancada)
 
-Este projeto modifica a interface de vídeo, o gerenciamento da ligação USB/rádio e adiciona verificação de atualizações ao aplicativo utilizado no controle **FIMI TX10A** (com suporte às bases **V1.1.27** e **V1.2.31**).
+Este projeto modifica a interface de vídeo, o gerenciamento da ligação USB/rádio e adiciona verificação de atualizações ao aplicativo **FIMI Navi 3.0 (V1.2.31+)** utilizado no controle **FIMI TX10A**.
 
 - **Use por sua conta e risco.** Sempre faça testes completos em bancada/chão (com as hélices removidas ou em ambiente seguro) antes de qualquer voo.
-- **Se usar a base V1.2.31:** faça testes em bancada **totalmente offline (Wi-Fi desligado)** antes do primeiro voo para confirmar que o fluxo chinês **CAAC UOM** (alarme `4010`) adicionado pela FIMI não exibe avisos nem interfere na operação sem internet.
+- **Teste também totalmente offline (Wi-Fi desligado):** a base **V1.2.31** inclui o fluxo regulatório chinês **CAAC UOM** (alarme `4010`) adicionado pela FIMI. Antes do primeiro voo, valide o aplicativo sem conexão à internet para confirmar que nenhum aviso interfere na operação em campo.
 - **Nunca atualize com o drone ligado ou em voo.** Interrupções no aplicativo durante a operação aérea podem causar perda de imagem ou de telemetria.
 - **Mantenha o Navi original instalado** ao lado do aplicativo modificado como plano B imediato.
 - Nenhuma correção deste projeto altera comandos de voo, protocolos de rádio ou proteções de segurança do drone — ainda assim, bugs imprevistos sempre são possíveis em software não oficial.

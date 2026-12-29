@@ -1,5 +1,5 @@
 // v7: redireciona chamadas diretas de ícone e texto na barra inferior para NaviAjuste
-// (evita relayout/redesenhos repetidos em V1.1.27 e V1.2.31, sem depender de números de linha).
+// (evita relayout/redesenhos repetidos na base FIMI Navi 3.0 V1.2.31+, sem depender de números de linha).
 // Uso: node barra-inferior.js <pasta do apktool>
 'use strict';
 

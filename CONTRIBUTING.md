@@ -1,6 +1,6 @@
 # Como Contribuir
 
-Obrigado pelo interesse em melhorar o **navi-tx10a**! Este guia descreve as regras técnicas, de segurança e de privacidade para enviar contribuições.
+Obrigado pelo interesse em melhorar o **navi-tx10a**! Este guia descreve as regras técnicas, de segurança e de privacidade para enviar contribuições voltadas à base **FIMI Navi 3.0 V1.2.31+**.
 
 ## O que NUNCA commitar
 
@@ -12,16 +12,16 @@ O repositório utiliza `.gitignore` em modo **allowlist**, mas todo contribuidor
 - Logs brutos de voo, medições com coordenadas GPS, endereços IP/MAC, UUIDs ou seriais de controle/drone.
 - Caminhos absolutos pessoais ou e-mails privados.
 
-## Diretrizes de código e arquitetura multi-versão
+## Diretrizes de código e arquitetura de perfis (V1.2.31+)
 
 - **SOLID e DRY:** mantenha classes e funções pequenas, com responsabilidade única e sem duplicação.
-- **Compatibilidade Java:** código Android e utilitários Java devem compilar sem warnings com `javac --release 8 -Xlint:all,-options -Werror` (`minSdk 26` / Android 8+, compatível com `targetSdk 34` e `35`), sem bibliotecas externas desnecessárias.
-- **Perfis multi-versão sem reflexão:**
-  - Símbolos ofuscados específicos de cada base ficam exclusivamente em `patches/perfis/<versao>.json` (atualmente `v1.1.27.json` e `v1.2.31.json`), carregados por `patches/perfis/carregar.js`.
+- **Compatibilidade Java:** código Android e utilitários Java devem compilar sem warnings com `javac --release 8 -Xlint:all,-options -Werror` (`minSdk 26` / `targetSdk 35`), sem bibliotecas externas desnecessárias.
+- **Perfis extensíveis sem reflexão:**
+  - Símbolos ofuscados específicos de cada base ficam exclusivamente em `patches/perfis/<versao>.json` (atualmente `v1.2.31.json`), carregados por `patches/perfis/carregar.js`.
   - Pontes Java que acessam tipos ofuscados da FIMI ficam isoladas em `src/navi/ajuste/perfis/<javaDir>/` (`PonteFoto.java` e `PonteRadio.java`) com contratos correspondentes em `tests/radio/contrato/{comum,<javaDir>}/`.
   - Nunca introduza acoplamento direto a nomes ofuscados em `CamadaVideo.java`, `LigacaoRadio.java` ou `src/navi/ajuste/atualizador/`.
 - **Programação defensiva:** valide entradas, tipos, nulidade e limites; envolva operações de I/O, rede e parsing em `try/catch` adequados; nunca cause crash em modo offline.
-- **Patches cirúrgicos:** os scripts em `patches/` devem exigir correspondência exata (match único `=== 1`), validar em memória antes de gravar e preservar idempotência (incluindo compatibilidade com **Apktool 2.11.1** e **2.12.0+**).
+- **Patches cirúrgicos:** os scripts em `patches/` devem exigir correspondência exata (match único `=== 1`), validar em memória antes de gravar e preservar idempotência (compatíveis com **Apktool 2.12.0+**).
 - **Segurança de voo primeiro:** nenhuma mudança deve interferir em comandos de voo, calibragem ou proteções de segurança do drone.
 - **Fins de linha:** mantenha LF em `.sh`, `.patch`, `.js`, `.java`, `.c`, `.yml`, `.json` e `.md` (configurado via `.gitattributes`).
 
@@ -30,10 +30,10 @@ O repositório utiliza `.gitignore` em modo **allowlist**, mas todo contribuidor
 Antes de abrir um Pull Request, execute todos os testes que não dependem de hardware:
 
 ```bash
-# Testes dos perfis multi-versão (V1.1.27 e V1.2.31) e patches v7-base
+# Testes de perfil (V1.2.31+) e patches v7-base
 bash tests/perfis/rodar.sh
 
-# Testes automatizados da lógica de ligação do rádio (21 casos + smoke v1127/v1231)
+# Testes automatizados da lógica de ligação do rádio (21 casos + smoke v1231)
 bash tests/radio/rodar.sh
 
 # Testes automatizados do módulo de auto-update (21 casos)
@@ -44,7 +44,7 @@ find scripts tests native -name '*.sh' -exec bash -n {} +
 find patches scripts tests -name '*.js' -exec node --check {} +
 ```
 
-Se a mudança alterar comportamento em tempo real (vídeo, camada gráfica ou rádio USB), descreva no PR os testes feitos em bancada/chão (incluindo teste offline no TX10A caso toque na base V1.2.31).
+Se a mudança alterar comportamento em tempo real (vídeo, camada gráfica ou rádio USB), descreva no PR os testes feitos em bancada/chão (incluindo teste offline no TX10A sem Wi-Fi).
 
 ## Padrão de commits e Pull Requests
 

@@ -7,7 +7,7 @@ public final class Prova extends Activity implements CamadaVideo.Fonte {
     getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN);
     t=new HandlerThread("fonte"); t.start(); f=new Handler(t.getLooper()); v=new CamadaVideo(this); v.setFonte(this);
     FrameLayout r=new FrameLayout(this); r.addView(v); Button x=new Button(this); x.setText("Botão por cima"); r.addView(x,new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL)); setContentView(r);
-    v.postDelayed(new Runnable(){ public void run(){ v.fotografar(new f7.g(){ public void a(Bitmap b){ try(OutputStream o=new FileOutputStream(new File(getExternalFilesDir(null),"foto.png"))){ b.compress(Bitmap.CompressFormat.PNG,100,o); }catch(IOException e){ throw new RuntimeException(e); } }}); }},4000); }
+    v.postDelayed(new Runnable(){ public void run(){ v.fotografar(new l7.g(){ public void a(Bitmap b){ try(OutputStream o=new FileOutputStream(new File(getExternalFilesDir(null),"foto.png"))){ b.compress(Bitmap.CompressFormat.PNG,100,o); }catch(IOException e){ throw new RuntimeException(e); } }}); }},4000); }
   public void surgiu(Surface x){ s=x; f.post(quadro); } public Handler sumiu(){ s=null; return f; }
   private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
   private final Runnable quadro=new Runnable(){ public void run(){ Surface x=s; if(x==null)return; f.postDelayed(this,33);

@@ -1,5 +1,5 @@
 // Aplica correções de StrokeTextView (se ainda não aplicadas via StrokeTextView.patch)
-// e atualiza pacote/rótulo no AndroidManifest.xml e apktool.yml (compatível com Apktool 2.11.1 e 2.12.0+).
+// e atualiza pacote/rótulo no AndroidManifest.xml e apktool.yml (Apktool 2.12.0+).
 // Uso unificado: node correcao.js <pasta do apktool>
 //   (envs opcionais: NAVI_PACKAGE=com.fimi.navi.giro, NAVI_LABEL="Navi TX10A")
 // Uso legado:    node correcao.js <StrokeTextView.smali> <AndroidManifest.xml> <apktool.yml>
@@ -135,8 +135,7 @@ function transformarManifesto(conteudo, pacote, rotulo) {
 }
 
 /**
- * Atualiza ou insere `renameManifestPackage` em `apktool.yml`.
- * Compatível com Apktool 2.11.1 (`renameManifestPackage: null`) e Apktool 2.12.0+ (chave omitida).
+ * Atualiza ou insere `renameManifestPackage` em `apktool.yml` (substitui se existir ou insere sob `packageInfo:` no Apktool 2.12.0+).
  * @param {string} conteudo
  * @param {string} pacote
  * @returns {string}

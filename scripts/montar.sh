@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Pipeline único e reproduzível de build do Navi TX10A (bases V1.1.27 e V1.2.31).
+# Pipeline único e reproduzível de build do Navi TX10A (base FIMI Navi 3.0 V1.2.31+).
 #
 # Uso:
 #   scripts/montar.sh --base <original.apk> --out <saida.apk> \
 #     --keystore <chave.jks> --alias <alias> \
-#     [--profile <auto|v1.1.27|v1.2.31>] \
+#     [--profile <auto|v1.2.31>] \
 #     [--version-name <nome>] [--version-code <num>] \
 #     [--package <pkg>] [--label <nome>] \
 #     [--repo <owner/repo>] [--tag <tag>] [--update-url <url>] \
@@ -84,8 +84,8 @@ done
 [ -f "$KEYSTORE" ] || { echo "Erro: keystore não encontrada: $KEYSTORE" >&2; exit 1; }
 
 case "$PROFILE" in
-  auto|v1.1.27|v1.2.31) ;;
-  *) echo "Erro: --profile inválido: '$PROFILE' (use auto, v1.1.27 ou v1.2.31)." >&2; exit 1 ;;
+  auto|v1.2.31) ;;
+  *) echo "Erro: --profile inválido: '$PROFILE' (use auto ou v1.2.31)." >&2; exit 1 ;;
 esac
 
 PASS_VAR=""
@@ -148,7 +148,7 @@ if [ ! -d "$SRC_DIR" ]; then
   run_apktool d -j 8 -o "$(w "$SRC_DIR")" "$(w "$BASE")"
 fi
 
-# Detecta/valida o perfil de versão base (v1.1.27 ou v1.2.31)
+# Detecta/valida o perfil de versão base (V1.2.31+)
 PROFILE_ID=$(node "$(w "$RAIZ/patches/perfis/carregar.js")" "$(w "$SRC_DIR")" "$PROFILE" | tr -d '\r')
 JAVA_DIR=$(node "$(w "$RAIZ/patches/perfis/carregar.js")" "$(w "$SRC_DIR")" "$PROFILE_ID" --java-dir | tr -d '\r')
 export NAVI_BASE_PROFILE="$PROFILE_ID"
@@ -157,8 +157,8 @@ export NAVI_BASE_PROFILE="$PROFILE_ID"
 YML_FILE="$SRC_DIR/apktool.yml"
 BASE_VER_NAME=$(sed -nE 's/^[[:space:]]*versionName:[[:space:]]*([^[:space:]]+).*/\1/p' "$YML_FILE" | head -n 1 || true)
 BASE_VER_CODE=$(sed -nE 's/^[[:space:]]*versionCode:[[:space:]]*([0-9]+).*/\1/p' "$YML_FILE" | head -n 1 || true)
-if [ "$SKIP_V7" -eq 0 ] && [[ "$BASE_VER_NAME" != V1.1.27* ]] && [[ "$BASE_VER_NAME" != V1.2.31* ]]; then
-  echo "AVISO: versionName do APK base é '$BASE_VER_NAME' (code=$BASE_VER_CODE); perfis oficiais são V1.1.27 e V1.2.31 (usando perfil $PROFILE_ID)." >&2
+if [ "$SKIP_V7" -eq 0 ] && [[ "$BASE_VER_NAME" != V1.2.31* ]]; then
+  echo "AVISO: versionName do APK base é '$BASE_VER_NAME' (code=$BASE_VER_CODE); a base oficial suportada é FIMI Navi 3.0 V1.2.31 (usando perfil $PROFILE_ID)." >&2
 fi
 if [ -z "$VERSION_NAME" ]; then
   VERSION_NAME="$BASE_VER_NAME"

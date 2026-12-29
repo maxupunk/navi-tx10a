@@ -1,5 +1,5 @@
 // v6: pausa o desenho do mapa enquanto o quadro dele está escondido.
-// Suporta perfis multi-versão (V1.1.27 e V1.2.31) via patches/perfis/carregar.js.
+// Usa o perfil de símbolos ofuscados (V1.2.31+) via patches/perfis/carregar.js.
 // Uso: node mapa.js <pasta do apktool já com enxugar.js>
 'use strict';
 

@@ -1,19 +1,18 @@
-// Detecta e carrega o perfil de símbolos ofuscados da base FIMI Navi (v1.1.27 ou v1.2.31).
+// Detecta e carrega o perfil de símbolos ofuscados da base FIMI Navi 3.0 (V1.2.31+).
 // API:
 //   const { detectarPerfil, carregarPerfil } = require('../perfis/carregar');
 // CLI:
-//   node patches/perfis/carregar.js <src_dir> [auto|v1.1.27|v1.2.31] [--java-dir|--json]
+//   node patches/perfis/carregar.js <src_dir> [auto|v1.2.31] [--java-dir|--json]
 'use strict';
 
 const fs = require('fs');
 const path = require('path');
 
 /** @type {readonly string[]} */
-const PERFIS_SUPORTADOS = Object.freeze(['v1.1.27', 'v1.2.31']);
+const PERFIS_SUPORTADOS = Object.freeze(['v1.2.31']);
 
 /** @type {Readonly<Record<string, readonly string[]>>} */
 const MARCADORES = Object.freeze({
-  'v1.1.27': Object.freeze(['u6/o0.smali', 'a9/p.smali']),
   'v1.2.31': Object.freeze(['a7/o0.smali', 'h9/p.smali']),
 });
 
@@ -104,7 +103,7 @@ function possuiMarcadores(smali2Dir, marcadores) {
 /**
  * Detecta automaticamente o perfil da base descompilada pelo apktool.
  * @param {string} raiz Pasta raiz descompilada pelo apktool
- * @returns {string} Identificador do perfil ('v1.1.27' ou 'v1.2.31')
+ * @returns {string} Identificador do perfil suportado (ex.: 'v1.2.31')
  */
 function detectarPerfil(raiz) {
   if (typeof raiz !== 'string' || raiz.trim().length === 0) {
@@ -134,14 +133,14 @@ function detectarPerfil(raiz) {
     .map((id) => `${id} (${MARCADORES[id].join(' + ')})`)
     .join('; ');
   throw new Error(
-    `detectarPerfil: versão base desconhecida em "${raiz}". Marcadores esperados em smali_classes2/: ${esperado}.`
+    `detectarPerfil: base não suportada em "${raiz}". A base suportada é FIMI Navi 3.0 V1.2.31 (marcadores esperados em smali_classes2/: ${esperado}).`
   );
 }
 
 /**
  * Carrega e valida o perfil solicitado (ou via NAVI_BASE_PROFILE / detecção automática).
  * @param {string} raiz Pasta raiz descompilada pelo apktool
- * @param {string} [solicitado] 'auto', 'v1.1.27' ou 'v1.2.31'
+ * @param {string} [solicitado] 'auto' ou identificador de perfil suportado ('v1.2.31')
  * @returns {Readonly<Record<string, any>>}
  */
 function carregarPerfil(raiz, solicitado) {
@@ -206,7 +205,7 @@ function executarCli(argv) {
   }
 
   if (posicionais.length === 0 || posicionais.length > 2) {
-    throw new Error('Uso: node patches/perfis/carregar.js <src_dir> [auto|v1.1.27|v1.2.31] [--java-dir|--json]');
+    throw new Error('Uso: node patches/perfis/carregar.js <src_dir> [auto|v1.2.31] [--java-dir|--json]');
   }
 
   const [raiz, solicitado] = posicionais;

@@ -15,13 +15,12 @@ on:
         required: false
         type: string
       base_profile:
-        description: 'Perfil do APK base (auto detecta V1.1.27 ou V1.2.31)'
+        description: 'Perfil do APK base (FIMI Navi 3.0 V1.2.31+)'
         required: false
         default: 'auto'
         type: choice
         options:
           - auto
-          - v1.1.27
           - v1.2.31
       publish_apk:
         description: 'Compilar e publicar APK se os secrets estiverem configurados'
@@ -76,11 +75,11 @@ jobs:
           mapfile -t JS_FILES < <(git ls-files '*.js')
           for f in "${JS_FILES[@]}"; do node --check "$f"; done
 
-      - name: Executar testes dos perfis (V1.1.27 e V1.2.31)
+      - name: Executar testes de perfil (V1.2.31+)
         shell: bash
         run: bash tests/perfis/rodar.sh
 
-      - name: Executar testes do rádio (21 casos + smoke v1127/v1231)
+      - name: Executar testes do rádio (21 casos + smoke v1231)
         shell: bash
         run: bash tests/radio/rodar.sh
 
@@ -136,9 +135,9 @@ jobs:
 
           BASE_PROFILE="${INPUT_BASE_PROFILE:-auto}"
           case "$BASE_PROFILE" in
-            auto|v1.1.27|v1.2.31) ;;
+            auto|v1.2.31) ;;
             *)
-              echo "::error::Perfil inválido: $BASE_PROFILE"
+              echo "::error::Perfil inválido: $BASE_PROFILE (suportados: auto, v1.2.31)"
               exit 1
               ;;
           esac
@@ -235,7 +234,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Configurar Android SDK (build-tools 35.0.1, platforms 34/35, NDK)
+      - name: Configurar Android SDK (build-tools 35.0.1, platform 35, NDK)
         uses: android-actions/setup-android@v3
 
       - name: Instalar componentes Android SDK
@@ -243,7 +242,7 @@ jobs:
         run: |
           set -euo pipefail
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "build-tools;35.0.1" "platforms;android-34" "platforms;android-35" "ndk;27.2.12479018"
+          sdkmanager "build-tools;35.0.1" "platforms;android-35" "ndk;27.2.12479018"
 
       - name: Baixar apktool 2.12.0 e validar SHA-256
         shell: bash
@@ -376,5 +375,5 @@ jobs:
           body: |
             ${{ inputs.release_notes }}
 
-            > **Aviso de segurança:** teste sempre em bancada/chão (e totalmente offline se usar base V1.2.31) antes de voar. **Nunca atualize com o drone ligado ou em voo.** Mantenha o Navi original instalado ao lado como plano B.
+            > **Aviso de segurança:** teste sempre em bancada/chão (e totalmente offline, com Wi-Fi desligado) antes de voar. **Nunca atualize com o drone ligado ou em voo.** Mantenha o Navi original instalado ao lado como plano B.
           files: release-assets/*

@@ -99,13 +99,13 @@ jobs:
             node --check "$f"
           done
 
-      - name: Executar testes dos perfis multi-versão (V1.1.27 e V1.2.31)
+      - name: Executar testes de perfil (V1.2.31+)
         shell: bash
         run: |
           set -euo pipefail
           bash tests/perfis/rodar.sh
 
-      - name: Executar testes da ligação do rádio (21 casos + smoke v1127/v1231)
+      - name: Executar testes da ligação do rádio (21 casos + smoke v1231)
         shell: bash
         run: |
           set -euo pipefail
@@ -117,13 +117,13 @@ jobs:
           set -euo pipefail
           bash tests/atualizador/rodar.sh
 
-      - name: Validar compilação Java completa (CamadaVideo, PonteFoto, PonteRadio, Atualizador) para v1127 e v1231
+      - name: Validar compilação Java completa (v1231)
         shell: bash
         run: |
           set -euo pipefail
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           ANDROID_JAR=""
-          for API in 35 34 36 33; do
+          for API in 35 36 34 33; do
             if [ -f "$SDK/platforms/android-${API}/android.jar" ]; then
               ANDROID_JAR="$SDK/platforms/android-${API}/android.jar"
               break
@@ -141,20 +141,18 @@ jobs:
           TMP_DIR=$(mktemp -d)
           trap 'rm -rf "$TMP_DIR"' EXIT
 
-          for PERFIL in v1127 v1231; do
-            OUT_DIR="$TMP_DIR/$PERFIL"
-            mkdir -p "$OUT_DIR"
-            mapfile -t FONTES < <(
-              find src/navi/ajuste -maxdepth 1 -name '*.java'
-              find src/navi/ajuste/atualizador -name '*.java'
-              find "src/navi/ajuste/perfis/$PERFIL" -name '*.java'
-              find tests/radio/contrato/comum -name '*.java'
-              find "tests/radio/contrato/$PERFIL" -name '*.java'
-            )
-            echo "javac --release 8 ($PERFIL): ${#FONTES[@]} arquivos"
-            javac --release 8 -Xlint:all,-options -Werror \
-              -cp "$ANDROID_JAR" \
-              -d "$OUT_DIR" \
-              "${FONTES[@]}"
-          done
-          echo "Compilação Java completa (v1127 e v1231): OK."
+          OUT_DIR="$TMP_DIR/v1231"
+          mkdir -p "$OUT_DIR"
+          mapfile -t FONTES < <(
+            find src/navi/ajuste -maxdepth 1 -name '*.java'
+            find src/navi/ajuste/atualizador -name '*.java'
+            find src/navi/ajuste/perfis/v1231 -name '*.java'
+            find tests/radio/contrato/comum -name '*.java'
+            find tests/radio/contrato/v1231 -name '*.java'
+          )
+          echo "javac --release 8 (v1231): ${#FONTES[@]} arquivos"
+          javac --release 8 -Xlint:all,-options -Werror \
+            -cp "$ANDROID_JAR" \
+            -d "$OUT_DIR" \
+            "${FONTES[@]}"
+          echo "Compilação Java completa (v1231): OK."

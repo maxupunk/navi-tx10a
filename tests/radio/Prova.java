@@ -1,4 +1,4 @@
-import android.app.ActivityManager; import android.hardware.usb.*; import android.os.*; import a9.p; import com.fimi.common.services.UsbHostService; import navi.ajuste.LigacaoRadio; import x8.h;
+import android.app.ActivityManager; import android.hardware.usb.*; import android.os.*; import h9.p; import com.fimi.common.services.UsbHostService; import navi.ajuste.LigacaoRadio; import e9.h;
 /** Testa a religação com um rádio simulado. */
 public class Prova {
     static UsbHostService s = new UsbHostService(); static int ok;

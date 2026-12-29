@@ -1,5 +1,5 @@
 // Transforma a v8 na v9: ligação com o rádio que ignora o cabo externo e religa sozinha.
-// Suporta múltiplos perfis de base FIMI Navi (v1.1.27 e v1.2.31) via patches/perfis/carregar.js.
+// Carrega símbolos do perfil da base FIMI Navi (v1.2.31+) via patches/perfis/carregar.js.
 // Uso: node radio.js <pasta do apktool com a v8>
 //   (env opcionais: NAVI_BASE_PROFILE, NAVI_LABEL — se NAVI_LABEL ausente e rótulo for "Navi v8", troca para "Navi v9")
 'use strict';

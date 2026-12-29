@@ -33,7 +33,8 @@ AQUI=$(cd "$(dirname "$0")" && pwd)
 RAIZ=$(cd "$AQUI/../.." && pwd)
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-${LOCALAPPDATA:-}/Android/Sdk}}"
 F="${BUILD_TOOLS_DIR:-$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)}"
-J="${ANDROID_JAR:-$SDK/platforms/android-34/android.jar}"
+J="${ANDROID_JAR:-$SDK/platforms/android-35/android.jar}"
+[ -f "$J" ] || J="$SDK/platforms/android-34/android.jar"
 [ -f "$J" ] || J=$(find "$SDK/platforms" -name android.jar | sort -V | tail -n 1)
 
 w() { cygpath -m "$1" 2>/dev/null || echo "$1"; }
@@ -44,8 +45,8 @@ mkdir -p "$T/p/c" "$T/p/apk/lib/arm64-v8a"
 bash "$RAIZ/native/compilar-nativo.sh" "$T/p/apk/lib/arm64-v8a/libgirovideo.so"
 
 javac -nowarn --release 8 -encoding UTF-8 -cp "$(w "$J")" -d "$(w "$T/p/c")" \
-  "$(w "$RAIZ/tests/radio/contrato/v1127/f7/g.java")" \
-  "$(w "$RAIZ/src/navi/ajuste/perfis/v1127/PonteFoto.java")" \
+  "$(w "$RAIZ/tests/radio/contrato/v1231/l7/g.java")" \
+  "$(w "$RAIZ/src/navi/ajuste/perfis/v1231/PonteFoto.java")" \
   "$(w "$RAIZ/src/navi/ajuste/GiroVideo.java")" \
   "$(w "$RAIZ/src/navi/ajuste/CamadaVideo.java")" \
   "$(w "$AQUI/src/prova/giro/Prova.java")"

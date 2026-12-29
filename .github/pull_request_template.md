@@ -17,7 +17,7 @@
 - [ ] `bash tests/atualizador/rodar.sh`
 - [ ] `bash -n` nos scripts `.sh` alterados
 - [ ] `node --check` nos scripts `.js` alterados
-- [ ] Testado em bancada/chão no TX10A (e offline se usar base V1.2.31)
+- [ ] Testado em bancada/chão no TX10A (incluindo teste offline sem Wi-Fi)
 
 <!-- Detalhes dos testes em bancada/voo (opcional): -->
 

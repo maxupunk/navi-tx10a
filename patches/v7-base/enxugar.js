@@ -1,5 +1,5 @@
 // v4: entra direto na tela de voo e retira login, seguro, suporte e telas de outros drones.
-// Suporta perfis multi-versão (V1.1.27 e V1.2.31) via patches/perfis/carregar.js.
+// Usa o perfil de símbolos ofuscados (V1.2.31+) via patches/perfis/carregar.js.
 // Uso: node enxugar.js <pasta do apktool já com as correções da v3>
 'use strict';
 

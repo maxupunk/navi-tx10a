@@ -23,8 +23,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Versão do navi-tx10a e APK base (V1.1.27 ou V1.2.31)
-      placeholder: "ex.: v10.1.0 sobre Navi V1.1.27 ou V1.2.31"
+      label: Versão do navi-tx10a e APK base (FIMI Navi 3.0 V1.2.31+)
+      placeholder: "ex.: v10.1.0 sobre FIMI Navi 3.0 V1.2.31"
     validations:
       required: true
 

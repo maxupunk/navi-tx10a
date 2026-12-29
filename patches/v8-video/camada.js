@@ -1,6 +1,6 @@
 // Transforma a v7 na v8: vídeo em camada própria e mapa dentro da interface.
 // Uso: node camada.js <pasta do apktool com a v7>
-//   (envs opcionais: NAVI_PACKAGE=com.fimi.navi.giro, NAVI_LABEL="Navi v8", NAVI_BASE_PROFILE=auto|v1.1.27|v1.2.31)
+//   (envs opcionais: NAVI_PACKAGE=com.fimi.navi.giro, NAVI_LABEL="Navi v8", NAVI_BASE_PROFILE=auto|v1.2.31)
 'use strict';
 
 const fs = require('fs');
